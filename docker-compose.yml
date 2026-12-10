@@ -1,0 +1,28 @@
+services:
+  guard:
+    build: ./guard
+    container_name: syspet-guard
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    network_mode: host
+    pid: host
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - CHECK_INTERVAL=10
+      - CPU_THRESHOLD=80
+      - DATA_DIR=/data
+      - WATCH_FILE=/watched/target.conf
+      - AUTH_LOG=/host/var/log/auth.log
+    volumes:
+      # Shared writable data volume for alerts.log and guard_events.csv
+      - ./data:/data
+      # Read-only watched config file for sha256sum integrity check
+      - ./guard/watched:/watched:ro
+      # Uncomment below when running on full Ubuntu/Kali with /var/log/auth.log
+      # - /var/log/auth.log:/host/var/log/auth.log:ro
+    restart: unless-stopped
