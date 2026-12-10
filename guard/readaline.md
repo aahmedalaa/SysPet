@@ -1,0 +1,5 @@
+New listening ports (ss -tuln): On startup, guard.sh saves all active listening sockets into /tmp/ports.base. On each cycle, comm -13 compares current ports against the baseline and alerts if any new port opens.
+File integrity (sha256sum): On startup, guard.sh hashes /etc/passwd and /watched/target.conf into /tmp/files.sha256. Every loop runs sha256sum -c --status to catch unauthorized edits.
+Unknown high-CPU processes (ps -eo comm,%cpu --sort=-%cpu): Checks the top 5 CPU consumers and triggers an alert if any process exceeds CPU_THRESHOLD (80%) and is not in ALLOWLIST_REGEX.
+Failed logins (auth.log): Tracks the previous line count in /tmp/auth.offset and scans only newly added lines with grep -Ec "Failed password|authentication failure" so old log entries do not re-trigger alerts repeatedly.
+Non-root, read-only hardening: The container runs as UID 1001 (USER guarduser) with read_only: true and cap_drop: [ALL]. Because the root filesystem is read-only, temporary baselines live in tmpfs (/tmp) and persistent outputs (alerts.log and guard_events.csv) write only to the mounted /data volume.
