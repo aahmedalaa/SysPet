@@ -49,3 +49,49 @@ services:
     volumes:
       - ./data:/data
     restart: unless-stopped
+
+  web:
+    build: ./web_face
+    container_name: syspet-web
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8080:8080"
+    environment:
+      - DATA_DIR=/data
+      - CPU_THRESHOLD=70
+      - MEM_THRESHOLD=85
+      - DISK_FREE_THRESHOLD_GB=5
+      - TEMP_THRESHOLD=75
+    volumes:
+      - ./data:/data:ro
+    restart: unless-stopped
+
+  collector:
+    build: ./collector_senses
+    container_name: syspet-collector
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    pid: host
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - SAMPLE_INTERVAL=5
+      - DATA_DIR=/data
+      - CPU_THRESHOLD=70
+      - MEM_THRESHOLD=85
+      - DISK_FREE_THRESHOLD_GB=5
+      - TEMP_THRESHOLD=75
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
