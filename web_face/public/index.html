@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SysPet</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-mood="none">
+  <header>
+    <h1 id="petName">SysPet</h1>
+    <span id="status" class="status">connecting…</span>
+  </header>
+  <main>
+    <section id="pet" class="pet" aria-live="polite">
+      <div class="monitor">
+        <pre id="face">(u_u)</pre>
+        <p id="mini" class="mini"></p>
+      </div>
+      <div class="bubble">
+        <strong id="moodName">Waiting for data</strong>
+        <p id="speech">The pet wakes up when the collector writes history.csv.</p>
+        <p id="reason" class="reason"></p>
+      </div>
+    </section>
+
+    <section id="gauges" class="gauges" aria-label="Live metrics"></section>
+
+    <section id="alertsCard" class="panel">
+      <h2>Last 5 alerts</h2>
+      <ul id="alerts" class="alerts"></ul>
+    </section>
+
+    <section id="report" class="panel report">
+      <div class="rhead">
+        <h2>Summary report: last hour</h2>
+        <button id="print" type="button">Print or save as PDF</button>
+      </div>
+      <p id="rmeta" class="muted"></p>
+      <div id="rkpi" class="kpis"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Metric</th><th>Min</th><th>Average</th><th>Max</th><th>Limit</th><th>Result</th></tr></thead>
+          <tbody id="rbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
