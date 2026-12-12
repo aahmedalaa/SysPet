@@ -26,3 +26,26 @@ services:
       # Uncomment below when running on full Ubuntu/Kali with /var/log/auth.log
       # - /var/log/auth.log:/host/var/log/auth.log:ro
     restart: unless-stopped
+
+  brain:
+    build: ./brain
+    container_name: syspet-brain
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - BRAIN_INTERVAL=10
+      - HORIZON_MIN=30
+      - DATA_DIR=/data
+      - CPU_THRESHOLD=70
+      - MEM_THRESHOLD=85
+      - DISK_FREE_THRESHOLD_GB=5
+      - TEMP_THRESHOLD=75
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
