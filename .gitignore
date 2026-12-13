@@ -1,1 +1,10 @@
-data/
+# Runtime shared data files
+data/*.csv
+data/*.log
+
+# Temporary stress test files and archives
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+data/*.txt

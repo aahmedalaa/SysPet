@@ -46,6 +46,8 @@ services:
       - MEM_THRESHOLD=85
       - DISK_FREE_THRESHOLD_GB=5
       - TEMP_THRESHOLD=75
+      - EXTRA_THRESHOLD=2
+      - EXTRA_NAME=Zombie processes
     volumes:
       - ./data:/data
     restart: unless-stopped
@@ -69,6 +71,8 @@ services:
       - MEM_THRESHOLD=85
       - DISK_FREE_THRESHOLD_GB=5
       - TEMP_THRESHOLD=75
+      - EXTRA_THRESHOLD=2
+      - EXTRA_NAME=Zombie processes
     volumes:
       - ./data:/data:ro
     restart: unless-stopped
@@ -92,6 +96,8 @@ services:
       - MEM_THRESHOLD=85
       - DISK_FREE_THRESHOLD_GB=5
       - TEMP_THRESHOLD=75
+      - EXTRA_THRESHOLD=2
+      - EXTRA_NAME=Zombie processes
     volumes:
       - ./data:/data
     restart: unless-stopped
