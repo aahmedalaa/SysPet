@@ -70,22 +70,42 @@ read_load_1m() {
 
 # Read max CPU temperature in Celsius (returns 0 on WSL/VMs with no sensor)
 read_temp_c() {
-  local max_milli=0 val f
+  local max_milli=0 val f host_val
+  # 1. Native Linux ACPI thermal zones
   for f in /sys/class/thermal/thermal_zone*/temp; do
     [ -r "$f" ] || continue
     val=$(cat "$f" 2>/dev/null)
-    case "$val" in
-      ''|*[!0-9]*) continue ;;
-    esac
+    case "$val" in ""|*[!0-9]*) continue ;; esac
     if [ "$val" -gt "$max_milli" ] && [ "$val" -lt 150000 ]; then
       max_milli=$val
     fi
   done
+  # 2. Native Linux hwmon temperature sensors
+  if [ "$max_milli" -eq 0 ]; then
+    for f in /sys/class/hwmon/hwmon*/temp*_input; do
+      [ -r "$f" ] || continue
+      val=$(cat "$f" 2>/dev/null)
+      case "$val" in ""|*[!0-9]*) continue ;; esac
+      if [ "$val" -gt "$max_milli" ] && [ "$val" -lt 150000 ]; then
+        max_milli=$val
+      fi
+    done
+  fi
   if [ "$max_milli" -gt 0 ]; then
     awk -v m="$max_milli" 'BEGIN { printf "%.1f", m / 1000.0 }'
-  else
-    printf '0'
+    return
   fi
+  # 3. WSL2 Windows host sensor bridge (/data/host_temp.txt)
+  if [ -r "$DATA_DIR/host_temp.txt" ]; then
+    host_val=$(tr -d " 
+" < "$DATA_DIR/host_temp.txt" 2>/dev/null)
+    if awk -v v="$host_val" 'BEGIN { exit !(v + 0 > 0 && v + 0 < 150) }'; then
+      awk -v v="$host_val" 'BEGIN { printf "%.1f", v + 0 }'
+      return
+    fi
+  fi
+  # 4. Headless VM with no hardware sensor
+  printf "0"
 }
 
 # Extra metric: count zombie (Z) processes from /proc/<pid>/stat
